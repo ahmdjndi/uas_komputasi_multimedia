@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>STRIKE FORCE</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <style>
+        body {
+          margin: 0;
+          overflow: hidden;
+          background-color: #000;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: #000 url('loading.png') no-repeat center center;
+          background-size: cover;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          align-items: center;
+          z-index: 1000;
+          padding-bottom: 50px;
+          transition: opacity 1s ease;
+        }
+
+        #loading-text {
+          color: #4deeea;
+          font-weight: bold;
+          font-size: 20px;
+          text-transform: uppercase;
+          letter-spacing: 4px;
+          margin-bottom: 10px;
+          text-shadow: 0 0 10px rgba(77, 238, 234, 0.5);
+        }
+
+        .progress-container {
+          width: 80%;
+          max-width: 600px;
+          height: 8px;
+          background: rgba(0, 0, 0, 0.8);
+          border: 1px solid rgba(77, 238, 234, 0.3);
+          overflow: hidden;
+          border-radius: 4px;
+        }
+
+        #progress-bar {
+          width: 0%;
+          height: 100%;
+          background: #4deeea;
+          box-shadow: 0 0 15px #4deeea;
+          transition: width 0.2s ease-out;
+        }
+
+
+        /* Main Menu Styles */
+        #main-menu {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: #000 url('mainmenu.png') no-repeat center center;
+          background-size: cover;
+          display: none; /* Hidden during loading */
+          flex-direction: column;
+          align-items: center;
+          z-index: 500;
+          transition: opacity 0.8s ease;
+          box-sizing: border-box;
+          padding-top: 60px;
+        }
+
+        #menu-title {
+          font-family: 'Impact', sans-serif;
+          text-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-bottom: 50px;
+          margin-top: 5vh; /* Responsive vertical alignment */
+          user-select: none;
+          filter: drop-shadow(0 15px 30px rgba(0,0,0,0.9));
+        }
+
+        .main-title {
+          font-size: 80px; /* Slightly larger */
+          font-weight: 900;
+          color: #fff;
+          background: linear-gradient(to bottom,
+            #ffffff 0%,
+            #e0d7ff 45%,
+            #220066 48%, /* Sharp horizon line */
+            #ffffff 50%,
+            #9a7dff 52%,
+            #5e35b1 75%,
+            #1a0033 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          /* Thick Metallic Stroke */
+          -webkit-text-stroke: 2px rgba(255, 255, 255, 0.3);
+          letter-spacing: 2px;
+          line-height: 0.85;
+          position: relative;
+
+          /* Advanced 3D Extrusion */
+          text-shadow:
+            0 1px 0 #120530,
+            0 2px 0 #120530,
+            0 3px 0 #120530,
+            0 4px 0 #120530,
+            0 5px 0 #120530,
+            0 6px 0 #120530,
+            0 10px 20px rgba(0,0,0,0.8),
+            0 0 30px rgba(154, 125, 255, 0.3);
+        }
+
+        .subtitle {
+          font-size: 42px;
+          font-weight: bold;
+          margin-top: 10px;
+          background: linear-gradient(to bottom, #ffffff 40%, #b39ddb 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          -webkit-text-stroke: 1px #120530;
+          letter-spacing: 8px;
+          display: flex;
+          align-items: center;
+          gap: 20px;
+          text-transform: uppercase;
+          filter: drop-shadow(0 0 10px rgba(77, 238, 234, 0.4));
+        }
+
+        /* Improved Tech-Wing Decorations */
+        .subtitle::before, .subtitle::after {
+          content: "";
+          display: inline-block;
+          width: 60px;
+          height: 24px;
+          background: linear-gradient(90deg, #4deeea, #9a7dff);
+          clip-path: polygon(0% 20%, 100% 0%, 100% 30%, 0% 50%, 100% 70%, 100% 100%, 0% 80%);
+          opacity: 0.8;
+        }
+
+        .subtitle::before { transform: scaleX(-1); }
+
+
+        .menu-options {
+          display: flex;
+          flex-direction: row;
+          gap: 30px;
+          justify-content: center;
+          width: 100%;
+          position: absolute;
+          bottom: 15%;
+          filter: drop-shadow(0 0 20px rgba(0,0,0,1));
+        }
+
+        .menu-btn {
+          position: relative;
+          width: 180px;
+          height: 100px;
+          background: linear-gradient(135deg, rgba(30, 40, 60, 0.8), rgba(10, 15, 25, 0.9));
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          border-left: 5px solid #4deeea; /* Accent edge */
+          color: #fff;
+          padding: 10px;
+          font-size: 20px;
+          font-family: 'Impact', sans-serif;
+          text-transform: uppercase;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          backdrop-filter: blur(12px);
+          letter-spacing: 2px;
+          box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+          overflow: hidden;
+        }
+
+        .menu-btn::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(
+            120deg,
+            transparent,
+            rgba(255, 255, 255, 0.1),
+            transparent
+          );
+          transition: 0.5s;
+        }
+
+        .menu-btn:hover::before {
+          left: 100%;
+        }
+
+        .menu-btn:hover {
+          transform: scale(1.05) translateX(10px);
+          border-color: #fff;
+          box-shadow: -5px 0 20px rgba(77, 238, 234, 0.4);
+          background: linear-gradient(135deg, rgba(50, 60, 80, 0.9), rgba(20, 25, 35, 1));
+        }
+
+        .menu-btn .btn-icon {
+          width: 36px;
+          height: 36px;
+          border: 1.5px solid rgba(255,255,255,0.4);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 16px;
+          background: rgba(255, 255, 255, 0.05);
+          transition: all 0.3s ease;
+        }
+
+        /* Button Border Colors & Glow */
+        .menu-btn:nth-child(1) { border-color: rgba(77, 238, 234, 0.5); }
+        .menu-btn:nth-child(2) { border-color: rgba(255, 204, 0, 0.5); }
+        .menu-btn:nth-child(3) { border-color: rgba(0, 119, 255, 0.5); }
+        .menu-btn:nth-child(4) { border-color: rgba(255, 50, 255, 0.5); }
+
+        .menu-btn:hover {
+          transform: translateY(-5px);
+          background: rgba(20, 30, 40, 0.85);
+          border-color: #fff;
+          box-shadow: 0 0 30px currentColor;
+          letter-spacing: 5px;
+        }
+
+        .menu-btn:hover .btn-icon {
+          background: rgba(255, 255, 255, 0.2);
+          border-color: #fff;
+          transform: scale(1.1);
+        }
+
+
+
+        /* Settings & Upgrade Menu */
+        #settings-menu, #upgrade-menu, #game-over, #level-selection {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.95);
+          z-index: 700;
+          display: none;
+          flex-direction: column;
+          align-items: center;
+          padding: 40px 20px;
+          box-sizing: border-box;
+          color: #fff;
+          overflow: hidden; /* No scroll */
+        }
+
+        #level-selection {
+          background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('bgselect.jpg') no-repeat center center;
+          background-size: cover;
+          justify-content: center;
+        }
+
+        #game-over {
+            justify-content: center;
+            background: rgba(40, 0, 0, 0.9);
+            z-index: 900;
+        }
+
+        .game-over-title {
+            font-size: 80px;
+            color: #ff3333;
+            font-family: 'Impact', sans-serif;
+            text-shadow: 0 0 20px #ff0000;
+            margin-bottom: 30px;
+        }
+
+        .retry-btn {
+            padding: 15px 40px;
+            font-size: 24px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .menu-header {
+          font-size: 50px;
+          font-family: 'Impact', sans-serif;
+          color: #fff;
+          margin-bottom: 40px;
+          text-shadow: 0 0 15px #4deeea;
+          text-transform: uppercase;
+        }
+
+        .item-row {
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid #4deeea;
+          padding: 20px;
+          margin: 10px;
+          width: 80%;
+          max-width: 500px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-radius: 15px;
+        }
+
+
+        .level-header {
+          font-size: 60px;
+          font-family: 'Impact', sans-serif;
+          text-transform: uppercase;
+          margin: 0 0 20px 0;
+          color: #00f2ff;
+          -webkit-text-stroke: 1.5px #000;
+          filter: drop-shadow(0 4px 0px rgba(0,0,0,0.8));
+          letter-spacing: 2px;
+          transform: scaleY(1.1);
+        }
+
+        .level-grid {
+          display: grid;
+          grid-template-columns: repeat(9, 1fr);
+          gap: 30px;
+          padding: 20px;
+          background: none !important;
+          width: 95vw;
+          max-width: 1000px;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .level-node-container {
+          position: relative;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 100%;
+        }
+
+        .level-node {
+          width: 55px;
+          height: 55px;
+          background: #333;
+          border: 5px solid #000;
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #fff;
+          font-size: 30px;
+          font-weight: bold;
+          font-family: 'Impact', sans-serif;
+          cursor: default;
+          transition: all 0.1s ease;
+          position: relative;
+          box-shadow: 0 6px 0px #000;
+          -webkit-text-stroke: 2px #000;
+          text-shadow: none;
+          user-select: none;
+        }
+
+        @media (max-width: 1100px) {
+            .level-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 10px;
+                padding: 10px;
+            }
+            .level-node {
+                width: 45px;
+                height: 45px;
+                font-size: 28px;
+                border-width: 3px;
+                box-shadow: 0 4px 0px #000;
+            }
+            .level-header {
+                font-size: 32px;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .level-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .level-node.unlocked {
+          background: linear-gradient(to bottom, #00f2ff 0%, #0077ff 100%);
+          cursor: pointer;
+        }
+
+        .level-node.unlocked:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 12px 0px #000;
+          filter: brightness(1.2);
+        }
+
+        .level-node.unlocked:active {
+          transform: translateY(4px);
+          box-shadow: 0 4px 0px #000;
+        }
+
+        .level-node.locked {
+          background: #555;
+          opacity: 0.7;
+        }
+
+        .level-node.locked span {
+            font-size: 30px;
+            -webkit-text-stroke: 2px #000;
+        }
+
+        .level-icon {
+          position: absolute;
+          top: -15px;
+          right: -15px;
+          font-size: 30px;
+          z-index: 10;
+          filter: drop-shadow(0 4px 0px #000);
+          pointer-events: none;
+        }
+
+        #back-to-menu {
+          position: fixed;
+          top: 30px;
+          left: 30px;
+          padding: 8px 25px;
+          background: linear-gradient(to bottom, #00f2ff 0%, #0077ff 100%); /* Biru Neon */
+          color: #fff;
+          border: 4px solid #000;
+          border-radius: 10px;
+          cursor: pointer;
+          font-weight: 900;
+          text-transform: uppercase;
+          z-index: 800;
+          font-size: 20px;
+          font-family: 'Impact', sans-serif;
+          box-shadow: 0 6px 0px #000;
+          -webkit-text-stroke: 1.5px #000;
+          transition: all 0.1s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          user-select: none;
+        }
+
+        #back-to-menu:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 0px #000;
+          filter: brightness(1.1);
+        }
+
+        #back-to-menu:active {
+          transform: translateY(4px);
+          box-shadow: 0 2px 0px #000;
+        }
+
+        /* Game UI */
+        #hp {
+          position: absolute;
+          top: 30px;
+          right: 30px;
+          width: 350px;
+          height: 35px;
+          background: rgba(0, 0, 0, 0.7);
+          border: 2px solid #ff3333;
+          z-index: 10;
+          border-radius: 5px;
+          overflow: hidden;
+          display: none;
+          box-shadow: 0 0 15px rgba(255, 51, 51, 0.4);
+        }
+
+        #hp-bar {
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, #ff416c, #ff4b2b);
+          transition: width 0.3s ease;
+        }
+
+        #hp-text {
+          position: absolute;
+          width: 100%;
+          text-align: center;
+          color: #fff;
+          font-weight: 900;
+          line-height: 35px;
+          z-index: 11;
+          text-shadow: 1px 1px 2px #000;
+          font-size: 14px;
+        }
+
+        #player-hp {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 350px;
+            height: 35px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #4deeea;
+            border-radius: 5px;
+            overflow: visible; /* Changed from hidden to show credits */
+            display:none;
+            z-index:10;
+            box-shadow: 0 0 15px rgba(77, 238, 234, 0.4);
+        }
+
+        #player-hp-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #4deeea, #3498db);
+            transition: width 0.3s ease;
+        }
+
+        #player-hp-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            color: #fff;
+            font-weight: 900;
+            line-height: 35px;
+            z-index: 11;
+            text-shadow: 1px 1px 2px #000;
+            font-size: 14px;
+        }
+
+        #combo-ui {
+            position: absolute;
+            top: 100px;
+            right: 50px;
+            color: #ffcc00;
+            font-family: 'Impact', sans-serif;
+            font-size: 50px;
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        #combo-ui span { font-size: 20px; color: #fff; }
+
+        .controls {
+          position: absolute;
+          bottom: 40px;
+          left: 0;
+          width: 100%;
+          display: none;
+          justify-content: space-between;
+          padding: 0 60px;
+          box-sizing: border-box;
+          z-index: 10;
+          pointer-events: none;
+        }
+
+        .move-controls, .action-controls {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            pointer-events: auto;
+        }
+
+        button.ctrl-btn, button.action-btn {
+          width: 80px;
+          height: 80px;
+          border-radius: 50%;
+          border: 4px solid #fff;
+          background: rgba(0,0,0,0.6);
+          color: #fff;
+          cursor: pointer;
+          font-weight: bold;
+          font-size: 30px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: 0.2s;
+          box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+          user-select: none;
+        }
+
+        button.ctrl-btn:active, button.action-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        button.action-btn {
+            border-color: #4deeea;
+            color: #4deeea;
+            box-shadow: 0 0 20px rgba(77, 238, 234, 0.3);
+        }
+
+        .attack-btn {
+            width: 110px !important;
+            height: 110px !important;
+            font-size: 45px !important;
+            border-color: #ffcc00 !important;
+            color: #ffcc00 !important;
+            box-shadow: 0 0 25px rgba(255, 204, 0, 0.4) !important;
+        }
+
+        /* Fix A-Scene Visibility & Fullscreen */
+        a-scene {
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            display: block;
+        }
+
+        /* Ensure UI is above the game */
+        #hp, #player-hp, #pause-btn, .controls, #combo-ui, #level-selection, #game-over, #settings-menu {
+            z-index: 100;
+        }
+        #main-menu {
+            z-index: 500; /* Tetap tinggi agar menutupi segalanya */
+        }
+        #loading-screen {
+            z-index: 9999; /* Super top priority */
+        }
+
+        #hp, #player-hp {
+    height: 40px;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.25);
+}
+
+#hp-bar {
+    background: linear-gradient(90deg,#ff004c,#ff6600);
+}
+
+#player-hp-bar {
+    background: linear-gradient(90deg,#00f5ff,#0077ff);
+}
+
+button.ctrl-btn,
+button.action-btn {
+    backdrop-filter: blur(8px);
+}
+
+.controls {
+    bottom: 25px;
+}
+    </style>
+</head>
+<body>
+
+<div id="loading-screen" style="display: flex;">
+    <div id="loading-text">LOADING...</div>
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+</div>
+
+
+<div id="main-menu" style="display: none;">
+    <div id="menu-title">
+        <div class="main-title">STRIKE FORCE</div>
+        <div class="subtitle">SKY VANGUARD</div>
+    </div>
+
+    <div class="menu-options">
+        <button class="menu-btn" onclick="openLevelSelection()">
+            BATTLE
+            <div class="btn-icon">⚔</div>
+        </button>
+        <button class="menu-btn" onclick="openUpgrade()">
+            UPGRADE
+            <div class="btn-icon">🛠</div>
+        </button>
+        <button class="menu-btn" onclick="openSettings()">
+            SETTING
+            <div class="btn-icon">⚙</div>
+        </button>
+        <button class="menu-btn" onclick="exitGame()">
+            EXIT
+            <div class="btn-icon">✖</div>
+        </button>
+    </div>
+</div>
+
+<div id="settings-menu">
+    <button id="back-to-menu" onclick="closeSettings()">← BACK</button>
+    <div class="menu-header">SETTINGS</div>
+    <div class="item-row">
+        <span>VOLUME</span>
+        <input type="range" id="volume-slider" min="0" max="100" value="50" onchange="updateSettings()">
+    </div>
+    <div class="item-row">
+        <span>GRAPHICS</span>
+        <select id="graphics-quality" onchange="updateSettings()">
+            <option value="high">HIGH (NEON)</option>
+            <option value="low">LOW (FAST)</option>
+        </select>
+    </div>
+</div>
+
+<div id="upgrade-menu" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 700; flex-direction: column; align-items: center; padding: 40px 20px; box-sizing: border-box; color: #fff;">
+    <button id="back-to-menu" onclick="closeUpgrade()">← BACK</button>
+    <div class="menu-header">HANGAR & UPGRADES</div>
+
+    <div class="item-row">
+        <div>
+            <div style="font-weight: bold; color: #4deeea;">ATTACK POWER</div>
+            <div id="atk-level-text" style="font-size: 14px; opacity: 0.8;">LV. 1 (Damage: 25)</div>
+        </div>
+        <button class="retry-btn" onclick="upgrade('atk')" id="atk-upgrade-btn" style="padding: 10px 20px; font-size: 16px;">UPGRADE (500)</button>
+    </div>
+
+    <div class="item-row">
+        <div>
+            <div style="font-weight: bold; color: #ff3333;">MAX ARMOR</div>
+            <div id="hp-level-text" style="font-size: 14px; opacity: 0.8;">LV. 1 (HP: 100)</div>
+        </div>
+        <button class="retry-btn" onclick="upgrade('hp')" id="hp-upgrade-btn" style="padding: 10px 20px; font-size: 16px;">UPGRADE (500)</button>
+    </div>
+
+    <div style="margin-top: 30px; font-family: 'Impact', sans-serif; font-size: 32px; color: #ffcc00; text-shadow: 0 0 10px rgba(255,204,0,0.5);">
+        CREDITS: <span id="player-credits-text">0</span>
+    </div>
+</div>
+
+
+<div id="level-selection">
+    <button id="back-to-menu" onclick="closeLevelSelection()">← BACK</button>
+    <div class="level-header">SELECT LEVEL</div>
+    <div class="level-grid" id="level-grid"></div>
+</div>
+
+<div id="game-over">
+    <div class="game-over-title">DEFEATED</div>
+    <button class="retry-btn" onclick="restartLevel()">RETRY</button>
+    <button onclick="openLevelSelection()" style="margin-top:20px; background:none; color:white; border:1px solid white; padding:10px 20px; cursor:pointer; font-family:'Impact', sans-serif; text-transform:uppercase;">SURRENDER</button>
+</div>
+
+<div id="victory-screen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 30, 0, 0.95); z-index: 900; flex-direction: column; align-items: center; justify-content: center; color: #fff;">
+    <div class="victory-title" style="font-size: 80px; color: #4deeea; font-family: 'Impact', sans-serif; text-shadow: 0 0 20px #00ffcc; margin-bottom: 10px;">VICTORY</div>
+    <div id="victory-msg" style="font-size: 24px; margin-bottom: 30px; font-family: 'Impact', sans-serif; letter-spacing: 2px; text-transform: uppercase;">LEVEL CLEARED!</div>
+    <div style="display: flex; gap: 20px;">
+        <button class="retry-btn" onclick="nextLevel()" id="next-lvl-btn">NEXT LEVEL</button>
+        <button onclick="openLevelSelection()" style="padding: 15px 30px; background: none; color: white; border: 2px solid white; border-radius: 5px; cursor: pointer; font-family: 'Impact', sans-serif; font-size: 20px; text-transform: uppercase; transition: 0.3s;" onmouseover="this.style.background='white'; this.style.color='black'" onmouseout="this.style.background='none'; this.style.color='white'">MAP</button>
+    </div>
+</div>
+
+<div id="hp">
+    <div id="hp-text">ENEMY HP: 100 / 100</div>
+    <div id="hp-bar"></div>
+</div>
+
+<div id="player-hp">
+    <div id="player-hp-text">STRIKE-1: 100 / 100</div>
+    <div id="player-hp-bar"></div>
+    <div id="player-credits-battle" style="position: absolute; top: 40px; left: 0; color: #ffcc00; font-family: 'Impact', sans-serif; font-size: 20px; text-shadow: 2px 2px 2px #000;">CREDITS: 0</div>
+</div>
+
+<button id="pause-btn" onclick="togglePause()" style="position: fixed; top: 30px; left: 50%; transform: translateX(-50%); padding: 10px 20px; background: rgba(0,0,0,0.6); border: 2px solid #fff; color: #fff; font-family: 'Impact', sans-serif; cursor: pointer; display: none; border-radius: 5px;">PAUSE</button>
+
+<div id="pause-menu" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; color: #fff;">
+    <div class="menu-header">PAUSED</div>
+    <button class="retry-btn" onclick="togglePause()">RESUME</button>
+    <button onclick="quitToMenu()" style="margin-top:20px; background:none; color:white; border:1px solid white; padding:10px 20px; cursor:pointer; font-family:'Impact', sans-serif; text-transform:uppercase;">QUIT TO MENU</button>
+</div>
+
+<div id="combo-ui">
+    <div id="combo-count">0</div>
+    <span>HITS</span>
+</div>
+
+<div class="controls">
+    <div class="move-controls">
+        <button class="ctrl-btn" onmousedown="startMoving('left')" onmouseup="stopMoving('left')" onmouseleave="stopMoving('left')">⬅</button>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="ctrl-btn" onmousedown="startMoving('up')" onmouseup="stopMoving('up')" onmouseleave="stopMoving('up')">⬆</button>
+            <button class="ctrl-btn" onmousedown="startMoving('down')" onmouseup="stopMoving('down')" onmouseleave="stopMoving('down')">⬇</button>
+        </div>
+        <button class="ctrl-btn" onmousedown="startMoving('right')" onmouseup="stopMoving('right')" onmouseleave="stopMoving('right')">➡</button>
+    </div>
+    <div class="action-controls">
+        <button class="action-btn attack-btn" onclick="attack()">⚔</button>
+    </div>
+</div>
+
+
+
+<a-scene loading-screen="enabled: false"
+         vr-mode-ui="enabled: false"
+         fog="type: linear; color: #87CEEB; far: 120; near: 20">
+
+    <a-assets>
+        <img id="cloud-img" src="awan.png">
+        <img id="enemy-img" src="pmusuh.png">
+        <img id="player-img" src="psaya.png">
+    </a-assets>
+
+    <!-- Sky -->
+    <a-sky color="#87CEEB"></a-sky>
+    <a-entity light="type: ambient; color: #BBB"></a-entity>
+    <a-entity light="type: directional; color: #FFF; intensity: 0.8" position="-0.5 1 1"></a-entity>
+
+    <!-- Sun Bloom Effect -->
+    <a-sphere position="0 50 -100" radius="15" color="#fff" material="shader: flat; opacity: 0.2; transparent: true"></a-sphere>
+    <a-sphere position="0 50 -100" radius="8" color="#ffddaa" material="shader: flat; opacity: 0.5; transparent: true"></a-sphere>
+
+
+    <!-- Scrolling Background (Sea) -->
+    <a-plane id="ocean" position="0 -20 0"
+             rotation="-90 0 0"
+             width="200"
+             height="1000"
+             color="#0077be"
+             material="shader: flat; opacity: 0.8">
+    </a-plane>
+
+    <!-- Cloud & Environment Container -->
+    <a-entity id="environment-container"></a-entity>
+
+    <!-- PLAYER Airplane -->
+    <a-entity id="player" position="0 0 8" rotation="0 0 0" scale="3.0 3.0 3.0">
+        <a-image src="#player-img" width="2" height="2" rotation="-90 0 0" material="transparent: true; shader: flat"></a-image>
+        <a-entity light="type: point; color: #fff; intensity: 1; distance: 5"></a-entity>
+    </a-entity>
+
+    <!-- Enemy container -->
+    <a-entity id="enemies-container"></a-entity>
+
+    <!-- Lights -->
+    <a-entity light="type: ambient; intensity: 0.7; color: #fff"></a-entity>
+    <a-entity light="type: directional; intensity: 1.0; color: #fff" position="5 20 10"></a-entity>
+
+    <!-- Camera Top-Down -->
+    <a-camera id="main-camera"
+              position="0 25 8"
+              rotation="-90 0 0"
+              wasd-controls-enabled="false"
+              look-controls-enabled="false">
+    </a-camera>
+
+</a-scene>
+
+
+<script>
+    // Stats and Save Data
+    let playerMaxHp = 100;
+    let playerHp = 100;
+    let currentLevel = 1;
+    let playerDamage = 25;
+    let playerCredits = 0;
+    let atkLevel = 1;
+    let hpLevel = 1;
+    let unlockedLevel = 1;
+    let isGameRunning = false;
+    let isPaused = false;
+    let isInvulnerable = false;
+    let enemyAiInterval = null;
+    let moveInterval = null;
+    let moveDirection = 0;
+
+    let settings = { volume: 50, quality: 'high' };
+
+    function playSound(type) {
+        const vol = (settings.volume || 50) / 100;
+        let soundId = "";
+        switch(type) {
+            case 'attack': soundId = "sfx-attack"; break;
+            case 'hit': soundId = "sfx-hit"; break;
+            case 'win': soundId = "sfx-win"; break;
+            case 'lose': soundId = "sfx-lose"; break;
+        }
+        const audio = document.getElementById(soundId);
+        if (audio) {
+            audio.volume = vol;
+            audio.currentTime = 0;
+            audio.play().catch(e => {});
+        }
+    }
+
+    function takeDamage(dmg) {
+        if (isInvulnerable || !isGameRunning) return;
+
+        playerHp -= dmg;
+        isInvulnerable = true;
+
+        const p = document.querySelector("#player");
+        p.setAttribute("animation__hit", {
+            property: "scale",
+            from: "3.0 3.0 3.0",
+            to: "3.2 3.2 3.2",
+            dur: 100,
+            dir: "alternate",
+            loop: 1
+        });
+
+        // Flash effect for invulnerability
+        let flashCount = 0;
+        const flashInterval = setInterval(() => {
+            p.setAttribute("visible", flashCount % 2 === 0);
+            flashCount++;
+            if (flashCount > 10) {
+                clearInterval(flashInterval);
+                p.setAttribute("visible", true);
+                isInvulnerable = false;
+            }
+        }, 100);
+
+        spawnParticles(p.getAttribute("position"), "#ff0000");
+        screenShake(0.8, 400);
+        playSound('hit');
+        updateBattleUI();
+        if (playerHp <= 0) gameOver();
+    }
+
+    let comboCount = 0;
+    let comboTimer = null;
+    let enemies = [];
+    let totalEnemiesInLevel = 0;
+    let defeatedEnemies = 0;
+
+    function loadGame() {
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        if (isMobile) settings.quality = 'low';
+
+        const saved = localStorage.getItem('strikeForceSave');
+        if (saved) {
+            const data = JSON.parse(saved);
+            playerDamage = data.playerDamage || 25;
+            playerMaxHp = data.playerMaxHp || 100;
+            playerCredits = data.playerCredits || 0;
+            atkLevel = data.atkLevel || 1;
+            hpLevel = data.hpLevel || 1;
+            unlockedLevel = data.unlockedLevel || 1;
+            settings = data.settings || settings;
+        }
+        applySettings();
+    }
+
+    function saveGame() {
+        localStorage.setItem('strikeForceSave', JSON.stringify({
+            playerDamage, playerMaxHp, playerCredits, atkLevel, hpLevel, unlockedLevel, settings
+        }));
+    }
+
+    // Movement Logic
+    let activeKeys = new Set();
+    let lastExhaustTime = 0;
+
+    function startMoving(dir) {
+        if (!isGameRunning) return;
+        activeKeys.add(dir);
+        if (moveInterval) return;
+        moveInterval = setInterval(() => {
+            const p = document.querySelector("#player");
+            let pos = p.getAttribute("position");
+            const speed = 0.2;
+
+            if (activeKeys.has('left')) pos.x -= speed;
+            if (activeKeys.has('right')) pos.x += speed;
+            if (activeKeys.has('up')) pos.z -= speed;
+            if (activeKeys.has('down')) pos.z += speed;
+
+            // Boundary
+            pos.x = Math.max(-25, Math.min(25, pos.x));
+            pos.z = Math.max(-25, Math.min(25, pos.z));
+            p.setAttribute("position", pos);
+
+            // Exhaust effect (Throttled)
+            const now = Date.now();
+            if (now - lastExhaustTime > 100) {
+                spawnExhaust(pos, "#ffffff");
+                lastExhaustTime = now;
+            }
+
+            // Slight tilt effect
+            let tilt = 0;
+            if (activeKeys.has('left')) tilt = -20;
+            if (activeKeys.has('right')) tilt = 20;
+            p.setAttribute("rotation", `0 0 ${tilt}`);
+
+            // Move camera with player slightly or keep fixed? Let's keep fixed for now.
+        }, 20);
+    }
+
+    function stopMoving(dir) {
+        activeKeys.delete(dir);
+        if (activeKeys.size === 0) {
+            clearInterval(moveInterval);
+            moveInterval = null;
+            const p = document.querySelector("#player");
+            if(p) p.setAttribute("rotation", "0 0 0");
+        }
+    }
+
+    const levelDifficulty = {
+    1: "EASY",
+    2: "EASY",
+    3: "EASY",
+    4: "NORMAL",
+    5: "BOSS",
+    6: "NORMAL",
+    7: "NORMAL",
+    8: "HARD",
+    9: "HARD",
+    10: "BOSS",
+    11: "HARD",
+    12: "HARD",
+    13: "EXPERT",
+    14: "EXPERT",
+    15: "BOSS",
+    16: "EXPERT",
+    17: "EXPERT",
+    18: "MASTER",
+    19: "MASTER",
+    20: "BOSS",
+    21: "LEGEND",
+    22: "LEGEND",
+    23: "LEGEND",
+    24: "LEGEND",
+    25: "FINAL BOSS"
+};
+
+    // Battle System
+    let spawnInterval = null;
+
+    function startLevel(lvl) {
+        currentLevel = lvl;
+        playerHp = playerMaxHp;
+        defeatedEnemies = 0;
+        comboCount = 0;
+        isPaused = false;
+        clearInterval(spawnInterval);
+
+        document.getElementById('level-selection').style.display = 'none';
+        document.getElementById('victory-screen').style.display = 'none';
+        document.getElementById('game-over').style.display = 'none';
+        document.getElementById('pause-menu').style.display = 'none';
+        document.getElementById('hp').style.display = 'block';
+        document.getElementById('player-hp').style.display = 'block';
+        document.getElementById('pause-btn').style.display = 'block';
+        document.querySelector('.controls').style.display = 'flex';
+        document.getElementById('combo-ui').style.display = 'none';
+
+        // Reset Player
+        const p = document.querySelector("#player");
+        p.setAttribute("position", "0 0 10");
+        p.setAttribute("rotation", "0 0 0");
+        p.setAttribute("scale", "3.0 3.0 3.0");
+
+        spawnEnemies();
+        updateBattleUI();
+
+        isGameRunning = true;
+        startEnemyAI();
+        startEnvironmentScrolling();
+    }
+
+    let scrollInterval = null;
+    let envElements = [];
+
+    function startEnvironmentScrolling() {
+        const ocean = document.getElementById('ocean');
+        const container = document.getElementById('environment-container');
+
+        // Bersihkan elemen lama jika ada
+        container.innerHTML = '';
+        envElements = [];
+
+        // Spawn lebih banyak awan awal agar suasana lebih hidup
+        for(let i=0; i<30; i++) {
+            spawnEnvElement(Math.random() * -200 + 50);
+        }
+
+        clearInterval(scrollInterval);
+        scrollInterval = setInterval(() => {
+            if (!isGameRunning) return;
+
+            // Scroll Ocean
+            let oceanPos = ocean.getAttribute("position");
+            oceanPos.z += 0.5;
+            if (oceanPos.z > 200) oceanPos.z = 0;
+            ocean.setAttribute("position", oceanPos);
+
+            // Update Clouds & Foam
+            envElements.forEach((env, index) => {
+                let pos = env.el.getAttribute("position");
+                pos.z += env.speed;
+
+                // Jika sudah lewat layar, reset ke atas
+                if (pos.z > 50) {
+                    pos.z = -150;
+                    pos.x = (Math.random() - 0.5) * 100;
+                }
+                env.el.setAttribute("position", pos);
+            });
+
+            // Kadang-kadang spawn elemen baru jika kurang
+            if (envElements.length < 50 && Math.random() > 0.9) {
+                spawnEnvElement(-150);
+            }
+        }, 50);
+    }
+
+    function spawnEnvElement(zPos) {
+        const container = document.getElementById('environment-container');
+        if (!container) return;
+
+        const rand = Math.random();
+        let type = "cloud";
+        if (rand < 0.05) type = "bird";
+        else if (rand < 0.15) type = "island";
+        else if (rand < 0.35) type = "foam";
+
+        const el = document.createElement(type === "cloud" || type === "bird" ? "a-entity" : "a-plane");
+        const x = (Math.random() - 0.5) * 150;
+
+        if (type === "cloud") {
+            const y = 10 + Math.random() * 15;
+            el.setAttribute("position", `${x} ${y} ${zPos}`);
+            const size = 8 + Math.random() * 4; // Ukuran sedang (8-12 unit)
+            el.innerHTML = `<a-image src="#cloud-img" width="${size}" height="${size*0.6}" rotation="-90 0 0" material="opacity: 0.6; transparent: true; shader: flat"></a-image>`;
+            envElements.push({ el: el, speed: 0.15 + Math.random() * 0.2 });
+        } else if (type === "bird") {
+            const y = 5 + Math.random() * 5;
+            el.setAttribute("position", `${x} ${y} ${zPos}`);
+            el.innerHTML = `
+                <a-box width="0.4" height="0.02" depth="0.1" color="#222" animation="property: rotation; to: 0 0 20; dir: alternate; loop: true; dur: 200"></a-box>
+                <a-box width="0.4" height="0.02" depth="0.1" color="#222" position="0.4 0 0" animation="property: rotation; to: 0 0 -20; dir: alternate; loop: true; dur: 200"></a-box>
+            `;
+            envElements.push({ el: el, speed: 0.6 + Math.random() * 0.3 });
+        } else if (type === "island") {
+            const y = -20.1;
+            el.setAttribute("position", `${x} ${y} ${zPos}`);
+            el.setAttribute("rotation", "-90 0 0");
+            el.setAttribute("width", 2 + Math.random() * 2); // Ukuran pulau jauh lebih kecil
+            el.setAttribute("height", 2 + Math.random() * 2);
+            el.setAttribute("color", "#1e3a1a");
+            el.setAttribute("material", "shader: flat; opacity: 0.8");
+            envElements.push({ el: el, speed: 0.5 });
+        } else {
+            const y = -19.9;
+            el.setAttribute("position", `${x} ${y} ${zPos}`);
+            el.setAttribute("rotation", "-90 0 0");
+            el.setAttribute("width", 0.3);
+            el.setAttribute("height", 15 + Math.random() * 25);
+            el.setAttribute("color", "#ffffff");
+            el.setAttribute("material", "opacity: 0.1; transparent: true; shader: flat");
+            envElements.push({ el: el, speed: 1.0 });
+        }
+
+        container.appendChild(el);
+    }
+
+    function spawnEnemies() {
+    const container = document.querySelector("#enemies-container");
+    container.innerHTML = '';
+    enemies = [];
+
+    const enemyTypes = [
+        {
+            name: "Scout Plane",
+            color: "#444",
+            hpBonus: 0,
+            damageBonus: 0,
+            speed: 0.1,
+            type: "basic"
+        },
+        {
+            name: "Interceptor",
+            color: "#005500",
+            hpBonus: 50,
+            damageBonus: 10,
+            speed: 0.15,
+            type: "fast"
+        },
+        {
+            name: "Bomber",
+            color: "#555500",
+            hpBonus: 150,
+            damageBonus: 20,
+            speed: 0.05,
+            type: "heavy"
+        },
+        {
+            name: "BOSS SHIP",
+            color: "#222",
+            hpBonus: 800,
+            damageBonus: 40,
+            speed: 0.03,
+            type: "boss"
+        }
+    ];
+
+    let enemySet = [];
+    if (currentLevel < 5) enemySet = [enemyTypes[0]];
+    else if (currentLevel < 10) enemySet = [enemyTypes[0], enemyTypes[1]];
+    else enemySet = [enemyTypes[0], enemyTypes[1], enemyTypes[2]];
+
+    if (currentLevel === 25) {
+        totalEnemiesInLevel = 1;
+        const finalBoss = JSON.parse(JSON.stringify(enemyTypes[3]));
+        finalBoss.hpBonus = 5000;
+        finalBoss.damageBonus = 100;
+        finalBoss.name = "GRAND OVERLORD";
+        finalBoss.color = "#ff00ff";
+        enemySet = [finalBoss];
+    } else if (currentLevel % 5 === 0) {
+        totalEnemiesInLevel = 1;
+        enemySet = [enemyTypes[3]];
+    } else {
+        totalEnemiesInLevel = 3 + Math.floor(currentLevel / 1.5);
+    }
+
+    // Spawn enemies periodically rather than all at once
+    let spawnedCount = 0;
+    spawnInterval = setInterval(() => {
+        if (!isGameRunning || spawnedCount >= totalEnemiesInLevel) {
+            clearInterval(spawnInterval);
+            return;
+        }
+
+        const enemyTemplate = enemySet[Math.floor(Math.random() * enemySet.length)];
+        const enemyId = `enemy-${spawnedCount}`;
+        const xPos = (Math.random() - 0.5) * 45;
+        const zPos = -35;
+
+        const hp = 100 + (currentLevel * 30) + enemyTemplate.hpBonus;
+
+        const entity = document.createElement("a-entity");
+        entity.setAttribute("id", enemyId);
+        entity.setAttribute("position", `${xPos} 0 ${zPos}`);
+
+        if (enemyTemplate.type === "boss") {
+             entity.setAttribute("scale", "6 1 7");
+        } else if (enemyTemplate.type === "heavy") {
+             entity.setAttribute("scale", "4.5 1 4.5");
+        } else {
+             entity.setAttribute("scale", "3 1 3");
+        }
+
+        // Enemy Model menggunakan image pmusuh.png
+        entity.innerHTML = `
+            <a-image src="#enemy-img" width="1.5" height="1.5" rotation="-90 0 0" material="transparent: true; shader: flat"></a-image>
+            ${enemyTemplate.type === "boss" ? `
+                <a-image src="#enemy-img" width="1.2" height="1.2" position="-0.7 0 0.4" rotation="-90 0 0" material="transparent: true; shader: flat; opacity: 0.8"></a-image>
+                <a-image src="#enemy-img" width="1.2" height="1.2" position="0.7 0 0.4" rotation="-90 0 0" material="transparent: true; shader: flat; opacity: 0.8"></a-image>
+                <a-plane width="2.5" height="0.5" position="0 -0.1 0.2" rotation="-90 0 0" color="#333" material="shader: flat"></a-plane>
+                <a-entity light="type: point; color: #ff0000; intensity: 2; distance: 15" position="0 2 0"></a-entity>
+            ` : ''}
+        `;
+
+        container.appendChild(entity);
+
+        enemies.push({
+            id: enemyId,
+            el: entity,
+            hp: hp,
+            maxHp: hp,
+            damage: 10 + (currentLevel * 2) + enemyTemplate.damageBonus,
+            speed: enemyTemplate.speed,
+            isDead: false,
+            type: enemyTemplate.type,
+            name: enemyTemplate.name,
+            color: enemyTemplate.color,
+            lastAttack: Date.now() + Math.random() * 2000
+        });
+
+        spawnedCount++;
+    }, 500);
+}
+
+    function startEnemyAI() {
+        clearInterval(enemyAiInterval);
+        enemyAiInterval = setInterval(() => {
+            if (!isGameRunning) return;
+
+            const player = document.querySelector("#player");
+            const pPos = player.getAttribute("position");
+            const now = Date.now();
+
+            enemies.forEach(enemy => {
+                if (enemy.hp <= 0) return;
+
+                const ePos = enemy.el.getAttribute("position");
+
+                // Move down
+                ePos.z += enemy.speed;
+
+                // Minimal horizontal tracking to prevent clumping
+                if (enemy.type !== "heavy" && enemy.type !== "boss") {
+                    const dx = pPos.x - ePos.x;
+                    if (Math.abs(dx) > 8) { // Only track if player is far away
+                        ePos.x += Math.sign(dx) * 0.01;
+                    }
+                }
+
+                // If passed player
+                if (ePos.z > 15) {
+                    ePos.z = -30;
+                    ePos.x = (Math.random() - 0.5) * 25;
+                }
+
+                enemy.el.setAttribute("position", ePos);
+
+                // Attack
+                if (now - enemy.lastAttack > 2000) {
+                    enemyAttack(enemy);
+                    enemy.lastAttack = now;
+                }
+            });
+        }, 50);
+    }
+
+    function enemyAttack(enemy) {
+        if (!isGameRunning) return;
+        const ePos = enemy.el.getAttribute("position");
+        const pPos = document.querySelector("#player").getAttribute("position");
+        const scene = document.querySelector("a-scene");
+
+        const fireBullet = (offsetX = 0, offsetZ = 0, spread = 0) => {
+            const bullet = document.createElement("a-sphere");
+            bullet.setAttribute("radius", enemy.type === "boss" ? "0.8" : "0.4");
+            bullet.setAttribute("color", enemy.type === "boss" ? "#ff3333" : "#ffaa00");
+            bullet.setAttribute("material", "emissive: #ff0000; emissiveIntensity: 2");
+            bullet.setAttribute("position", `${ePos.x + offsetX} 0 ${ePos.z + 1 + offsetZ}`);
+            scene.appendChild(bullet);
+
+            // Hitung arah ke posisi player saat ini
+            let dx = pPos.x - (ePos.x + offsetX) + spread;
+            let dz = pPos.z - (ePos.z + offsetZ);
+            const dist = Math.sqrt(dx*dx + dz*dz);
+
+            // Tembak melintasi posisi player hingga ke ujung layar
+            const travelDist = 80;
+            const targetX = (ePos.x + offsetX) + (dx / dist) * travelDist;
+            const targetZ = (ePos.z + offsetZ) + (dz / dist) * travelDist;
+
+            const dur = enemy.type === "boss" ? 4000 : 3000;
+            bullet.setAttribute("animation", {
+                property: "position",
+                to: `${targetX} 0 ${targetZ}`,
+                dur: dur,
+                easing: "linear"
+            });
+
+            const checkHit = setInterval(() => {
+                if (!isGameRunning || !bullet.parentNode) {
+                    clearInterval(checkHit);
+                    return;
+                }
+                const bPos = bullet.getAttribute("position");
+                const pPos = document.querySelector("#player").getAttribute("position");
+                const dist = Math.sqrt(Math.pow(bPos.x - pPos.x, 2) + Math.pow(bPos.z - pPos.z, 2));
+
+                if (dist < 1.2) {
+                    takeDamage(enemy.damage);
+                    if(bullet.parentNode) scene.removeChild(bullet);
+                    clearInterval(checkHit);
+                }
+            }, 50);
+
+            setTimeout(() => {
+                if (bullet.parentNode) scene.removeChild(bullet);
+                clearInterval(checkHit);
+            }, dur);
+        };
+
+        if (enemy.type === "boss") {
+            fireBullet(-4, 0, -3);
+            fireBullet(0, 0, 0);
+            fireBullet(4, 0, 3);
+
+            // Burst effect for boss
+            setTimeout(() => {
+                if (isGameRunning && !enemy.isDead) {
+                    fireBullet(-2, 0, -1);
+                    fireBullet(2, 0, 1);
+                }
+            }, 400);
+        } else {
+            fireBullet();
+        }
+    }
+
+    function attack() {
+        if (!isGameRunning || isPaused || playerHp <= 0) return;
+        const p = document.querySelector("#player");
+        const pPos = p.getAttribute("position");
+        const scene = document.querySelector("a-scene");
+
+        playSound('attack');
+
+        const fireBullet = (offsetX = 0, spread = 0) => {
+            const bullet = document.createElement("a-sphere");
+            bullet.setAttribute("radius", "0.15");
+            bullet.setAttribute("color", "#4deeea");
+            bullet.setAttribute("material", "emissive: #4deeea; emissiveIntensity: 2");
+            bullet.setAttribute("position", `${pPos.x + offsetX} 0 ${pPos.z - 1}`);
+            scene.appendChild(bullet);
+
+            const travelDist = 40;
+            const targetX = pPos.x + offsetX + (spread * travelDist);
+            const targetZ = pPos.z - travelDist;
+
+            const dur = 1000;
+            bullet.setAttribute("animation", {
+                property: "position",
+                to: `${targetX} 0 ${targetZ}`,
+                dur: dur,
+                easing: "linear"
+            });
+
+            const checkHit = setInterval(() => {
+                if (!isGameRunning || isPaused || !bullet.parentNode) {
+                    if (isPaused) return; // Wait if paused
+                    clearInterval(checkHit);
+                    return;
+                }
+                const bPos = bullet.getAttribute("position");
+
+                enemies.forEach(enemy => {
+                    if (enemy.hp <= 0) return;
+                    const ePos = enemy.el.getAttribute("position");
+                    const dist = Math.sqrt(Math.pow(bPos.x - ePos.x, 2) + Math.pow(bPos.z - ePos.z, 2));
+
+                    let hitRadius = 1.2;
+                    if (enemy.type === "heavy") hitRadius = 2.0;
+                    if (enemy.type === "boss") hitRadius = 3.5;
+
+                    if (dist < hitRadius) {
+                        dealDamageToEnemy(enemy, playerDamage);
+                        if(bullet.parentNode) scene.removeChild(bullet);
+                        clearInterval(checkHit);
+                    }
+                });
+            }, 30);
+
+            setTimeout(() => {
+                if (bullet.parentNode) scene.removeChild(bullet);
+                clearInterval(checkHit);
+            }, dur);
+        };
+
+        if (atkLevel >= 10) {
+            fireBullet(-0.6, -0.05);
+            fireBullet(-0.2, 0);
+            fireBullet(0.2, 0);
+            fireBullet(0.6, 0.05);
+        } else if (atkLevel >= 7) {
+            fireBullet(-0.5, -0.05);
+            fireBullet(0, 0);
+            fireBullet(0.5, 0.05);
+        } else if (atkLevel >= 4) {
+            fireBullet(-0.4, 0);
+            fireBullet(0.4, 0);
+        } else {
+            fireBullet(0, 0);
+        }
+    }
+
+    function dealDamageToEnemy(enemy, dmg) {
+    if (enemy.hp <= 0) return;
+
+    enemy.hp -= dmg;
+
+    spawnParticles(enemy.el.getAttribute("position"), enemy.color || "#ff0000");
+
+    comboCount++;
+    showCombo();
+
+    const currentScale = enemy.el.getAttribute("scale");
+    const flashScale = {
+        x: currentScale.x * 1.2,
+        y: currentScale.y * 1.2,
+        z: currentScale.z * 1.2
+    };
+
+    enemy.el.setAttribute("animation__flash", {
+        property: "scale",
+        from: `${currentScale.x} ${currentScale.y} ${currentScale.z}`,
+        to: `${flashScale.x} ${flashScale.y} ${flashScale.z}`,
+        dur: 80,
+        dir: "alternate",
+        loop: 1
+    });
+
+    if (enemy.hp <= 0) {
+        enemy.el.setAttribute("visible", false);
+        enemy.isDead = true;
+        defeatedEnemies++;
+
+        // Reward credits
+        let reward = 50 + (currentLevel * 10);
+        if (enemy.type === "heavy") reward *= 2;
+        if (enemy.type === "boss") reward *= 10;
+        playerCredits += reward;
+        saveGame(); // Save progress immediately
+
+        if (defeatedEnemies === totalEnemiesInLevel) {
+            setTimeout(winLevel, 1000);
+        }
+    }
+
+    updateBattleUI();
+}
+
+    function showCombo() {
+        const comboUI = document.getElementById("combo-ui");
+        const comboCountEl = document.getElementById("combo-count");
+        comboCountEl.innerText = comboCount;
+        comboUI.style.display = "flex";
+
+        clearTimeout(comboTimer);
+        comboTimer = setTimeout(() => {
+            comboCount = 0;
+            comboUI.style.display = "none";
+        }, 2000);
+    }
+
+    function updateBattleUI() {
+        const playerBar = document.getElementById("player-hp-bar");
+        const playerText = document.getElementById("player-hp-text");
+        const pPercentage = (playerHp / playerMaxHp) * 100;
+        playerBar.style.width = Math.max(0, pPercentage) + "%";
+        playerText.innerText = `STRIKE-1: ${Math.ceil(Math.max(0, playerHp))} / ${playerMaxHp}`;
+
+        document.getElementById("player-credits-battle").innerText = `CREDITS: ${playerCredits}`;
+
+        const enemyBar = document.getElementById("hp-bar");
+        const enemyText = document.getElementById("hp-text");
+
+        // Show HP of the closest living enemy
+        const playerPos = document.querySelector("#player").getAttribute("position");
+        let closestEnemy = null;
+        let minDistance = Infinity;
+
+        enemies.forEach(e => {
+            if (!e.isDead) {
+                const ePos = e.el.getAttribute("position");
+                const dist = Math.abs(ePos.x - playerPos.x);
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    closestEnemy = e;
+                }
+            }
+        });
+
+        if (closestEnemy) {
+            const ePercentage = (closestEnemy.hp / closestEnemy.maxHp) * 100;
+            enemyBar.style.width = ePercentage + "%";
+            enemyText.innerText = `ENEMY: ${Math.ceil(closestEnemy.hp)} / ${closestEnemy.maxHp} (${defeatedEnemies + 1}/${totalEnemiesInLevel})`;
+            document.getElementById('hp').style.display = 'block';
+        } else {
+            enemyBar.style.width = "0%";
+            enemyText.innerText = "LEVEL CLEARED";
+        }
+    }
+
+    function winLevel() {
+        if (!isGameRunning) return;
+        isGameRunning = false;
+        clearInterval(enemyAiInterval);
+        clearInterval(spawnInterval);
+        document.getElementById('pause-btn').style.display = 'none';
+        playSound('win');
+
+        if (currentLevel === unlockedLevel && unlockedLevel < 25) {
+            unlockedLevel++;
+        }
+        saveGame();
+
+        document.getElementById('hp').style.display = 'none';
+        document.getElementById('player-hp').style.display = 'none';
+        document.querySelector('.controls').style.display = 'none';
+
+        const vicScreen = document.getElementById('victory-screen');
+        const vicMsg = document.getElementById('victory-msg');
+        const nextBtn = document.getElementById('next-lvl-btn');
+
+        vicScreen.style.display = 'flex';
+
+        if (currentLevel === 25) {
+            vicMsg.innerText = "GRAND OVERLORD DEFEATED! SKIES ARE SAFE!";
+            nextBtn.style.display = 'none';
+        } else {
+            vicMsg.innerText = `LEVEL ${currentLevel} CLEARED!`;
+            nextBtn.style.display = 'block';
+        }
+    }
+
+    function gameOver() {
+        if (!isGameRunning) return;
+        isGameRunning = false;
+        clearInterval(enemyAiInterval);
+        clearInterval(spawnInterval);
+        document.getElementById('pause-btn').style.display = 'none';
+        playSound('lose');
+        saveGame(); // Save credits earned during the run
+
+        document.getElementById('hp').style.display = 'none';
+        document.getElementById('player-hp').style.display = 'none';
+        document.querySelector('.controls').style.display = 'none';
+
+        document.getElementById('game-over').style.display = 'flex';
+    }
+
+    function nextLevel() {
+        document.getElementById('victory-screen').style.display = 'none';
+        if (currentLevel < 25) {
+            startLevel(currentLevel + 1);
+        }
+    }
+
+    function restartLevel() {
+    document.getElementById('game-over').style.display = 'none';
+    startLevel(currentLevel);
+}
+
+    function spawnExhaust(pos, color) {
+        const scene = document.querySelector('a-scene');
+        if (!scene) return;
+        const p = document.createElement('a-sphere');
+        p.setAttribute('radius', '0.1');
+        p.setAttribute('color', color);
+        p.setAttribute('position', `${pos.x} ${pos.y} ${pos.z + 1}`);
+        p.setAttribute('material', { shader: 'flat', transparent: true, opacity: 0.5 });
+        p.setAttribute('animation', {
+            property: 'position',
+            to: `${pos.x + (Math.random()-0.5)*0.5} ${pos.y} ${pos.z + 4}`,
+            dur: 500,
+            easing: 'linear'
+        });
+        p.setAttribute('animation__opacity', {
+            property: 'material.opacity',
+            to: 0,
+            dur: 500
+        });
+        scene.appendChild(p);
+        setTimeout(() => { if(p.parentNode) scene.removeChild(p); }, 500);
+    }
+
+    function screenShake(intensity = 0.5, duration = 300) {
+        const camera = document.querySelector("#main-camera");
+        const originalPos = { x: 0, y: 25, z: 8 };
+        const startTime = Date.now();
+
+        const shake = () => {
+            const elapsed = Date.now() - startTime;
+            if (elapsed < duration) {
+                const currentIntensity = intensity * (1 - elapsed / duration);
+                const x = originalPos.x + (Math.random() - 0.5) * currentIntensity;
+                const z = originalPos.z + (Math.random() - 0.5) * currentIntensity;
+                camera.setAttribute("position", `${x} ${originalPos.y} ${z}`);
+                requestAnimationFrame(shake);
+            } else {
+                camera.setAttribute("position", `${originalPos.x} ${originalPos.y} ${originalPos.z}`);
+            }
+        };
+        shake();
+    }
+
+    function spawnParticles(pos, color) {
+        const scene = document.querySelector('a-scene');
+        const particleCount = settings.quality === 'low' ? 3 : 8;
+        for (let i = 0; i < particleCount; i++) {
+            const p = document.createElement('a-sphere');
+            p.setAttribute('radius', settings.quality === 'low' ? '0.12' : '0.08');
+            p.setAttribute('color', color);
+            p.setAttribute('position', `${pos.x} ${pos.y + 1} ${pos.z}`);
+            p.setAttribute('material', { shader: 'flat', transparent: true });
+            p.setAttribute('animation', {
+                property: 'position',
+                to: `${pos.x + (Math.random()-0.5)*3} ${pos.y + 1 + Math.random()*2} ${pos.z + (Math.random()-0.5)*2}`,
+                dur: 600,
+                easing: 'easeOutQuad'
+            });
+            p.setAttribute('animation__opacity', {
+                property: 'material.opacity',
+                to: 0,
+                dur: 600
+            });
+            scene.appendChild(p);
+            setTimeout(() => { if(p.parentNode) scene.removeChild(p); }, 600);
+        }
+    }
+
+    function setModelColor(id, color) {
+        const model = document.querySelector(id);
+        if (!model) return;
+        const parts = model.querySelectorAll('a-box, a-sphere, a-cylinder');
+        parts.forEach(p => p.setAttribute('color', color));
+    }
+
+    // Settings logic
+    function openSettings() {
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('settings-menu').style.display = 'flex';
+        document.getElementById('volume-slider').value = settings.volume;
+        document.getElementById('graphics-quality').value = settings.quality;
+    }
+
+    function closeSettings() {
+        document.getElementById('settings-menu').style.display = 'none';
+        document.getElementById('main-menu').style.display = 'flex';
+        saveGame();
+    }
+
+    function updateSettings() {
+        settings.volume = document.getElementById('volume-slider').value;
+        settings.quality = document.getElementById('graphics-quality').value;
+        applySettings();
+    }
+
+    function applySettings() {
+        const props = document.querySelector("#dojo-props");
+        const lights = document.querySelectorAll("[light]");
+        if (settings.quality === 'low') {
+            if (props) props.setAttribute('visible', false);
+            lights.forEach(l => l.setAttribute('light', 'intensity: 0'));
+        } else {
+            if (props) props.setAttribute('visible', true);
+            lights.forEach(l => l.setAttribute('light', 'intensity: 0.5'));
+        }
+    }
+
+    // Upgrade Logic
+    function openUpgrade() {
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('upgrade-menu').style.display = 'flex';
+        updateUpgradeUI();
+    }
+
+    function closeUpgrade() {
+        document.getElementById('upgrade-menu').style.display = 'none';
+        document.getElementById('main-menu').style.display = 'flex';
+        saveGame();
+    }
+
+    function updateUpgradeUI() {
+        document.getElementById('atk-level-text').innerText = `LV. ${atkLevel} (Damage: ${playerDamage})`;
+        document.getElementById('hp-level-text').innerText = `LV. ${hpLevel} (HP: ${playerMaxHp})`;
+        document.getElementById('player-credits-text').innerText = playerCredits;
+
+        const atkCost = atkLevel * 500;
+        const hpCost = hpLevel * 500;
+
+        document.getElementById('atk-upgrade-btn').innerText = `UPGRADE (${atkCost})`;
+        document.getElementById('hp-upgrade-btn').innerText = `UPGRADE (${hpCost})`;
+    }
+
+    function upgrade(type) {
+        if (type === 'atk') {
+            const cost = atkLevel * 500;
+            if (playerCredits >= cost) {
+                playerCredits -= cost;
+                atkLevel++;
+                playerDamage += 10; // Slightly reduced to balance multi-shot
+                playSound('attack'); // Using attack sound for upgrade feedback
+                updateUpgradeUI();
+                saveGame();
+            } else {
+                alert("Insufficient credits!");
+            }
+        } else if (type === 'hp') {
+            const cost = hpLevel * 500;
+            if (playerCredits >= cost) {
+                playerCredits -= cost;
+                hpLevel++;
+                playerMaxHp += 50;
+                playerHp = playerMaxHp; // Heal on upgrade
+                playSound('attack'); // Using attack sound for upgrade feedback
+                updateUpgradeUI();
+                saveGame();
+            } else {
+                alert("Insufficient credits!");
+            }
+        }
+    }
+
+    function togglePause() {
+        if (!isGameRunning) return;
+        playSound('attack'); // Using attack sound for toggle feedback
+        isPaused = !isPaused;
+        const pauseMenu = document.getElementById('pause-menu');
+        const scene = document.querySelector('a-scene');
+
+        if (isPaused) {
+            pauseMenu.style.display = 'flex';
+            scene.pause();
+        } else {
+            pauseMenu.style.display = 'none';
+            scene.play();
+        }
+    }
+
+    function quitToMenu() {
+        isGameRunning = false;
+        isPaused = false;
+        document.getElementById('pause-menu').style.display = 'none';
+        document.getElementById('pause-btn').style.display = 'none';
+        document.getElementById('hp').style.display = 'none';
+        document.getElementById('player-hp').style.display = 'none';
+        document.querySelector('.controls').style.display = 'none';
+        document.querySelector('a-scene').play();
+        openLevelSelection();
+    }
+
+    function exitGame() {
+        if (confirm("Keluar dari game?")) {
+            window.close();
+            alert("Silakan tutup tab browser Anda untuk keluar.");
+        }
+    }
+
+    function openLevelSelection() {
+        // Hapus opacity dan timeout agar instan
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('game-over').style.display = 'none';
+        document.getElementById('victory-screen').style.display = 'none';
+        document.getElementById('level-selection').style.display = 'flex';
+
+        isGameRunning = false;
+        if (enemyAiInterval) clearInterval(enemyAiInterval);
+        if (spawnInterval) clearInterval(spawnInterval);
+        generateLevelGrid();
+    }
+
+    function closeLevelSelection() {
+        document.getElementById('level-selection').style.display = 'none';
+        const menu = document.getElementById('main-menu');
+        menu.style.display = 'flex';
+        setTimeout(() => menu.style.opacity = '1', 10);
+    }
+
+    function generateLevelGrid() {
+        const grid = document.getElementById('level-grid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 25; i++) {
+            const container = document.createElement('div');
+            container.className = 'level-node-container';
+
+            const node = document.createElement('div');
+            node.className = 'level-node';
+
+            if (i <= unlockedLevel) {
+                node.classList.add('unlocked');
+                node.innerText = i;
+                node.onclick = () => startLevel(i);
+
+                // Tambahkan icon tengkorak untuk level Boss (setiap kelipatan 5)
+                if (i % 5 === 0) {
+                   const icon = document.createElement('div');
+                   icon.className = 'level-icon';
+                   icon.innerText = '💀';
+                   container.appendChild(icon);
+                }
+            } else {
+                node.classList.add('locked');
+                node.innerHTML = '<span>🔒</span>';
+            }
+
+            container.appendChild(node);
+            grid.appendChild(container);
+        }
+    }
+
+    function initLoading() {
+        const bar = document.getElementById('progress-bar');
+        const loader = document.getElementById('loading-screen');
+        const text = document.getElementById('loading-text');
+        let progress = 0;
+        let sceneLoaded = false;
+
+        loader.style.display = 'flex';
+        loader.style.opacity = '1';
+
+        const scene = document.querySelector('a-scene');
+        if (scene && scene.hasLoaded) {
+            sceneLoaded = true;
+        } else if (scene) {
+            scene.addEventListener('loaded', () => { sceneLoaded = true; });
+        }
+
+        const interval = setInterval(() => {
+            if (progress < 90) {
+                progress += Math.random() * 15;
+            } else if (sceneLoaded) {
+                progress += Math.random() * 25;
+            }
+
+            if (progress >= 100) {
+                bar.style.width = '100%';
+                text.innerText = "READY!";
+                text.style.textShadow = "0 0 20px #4deeea";
+                clearInterval(interval);
+
+
+                setTimeout(() => {
+                    // Sembunyikan loader secara instan dan munculkan menu
+                    loader.style.display = 'none';
+                    const menu = document.getElementById('main-menu');
+                    menu.style.display = 'flex';
+                    menu.style.opacity = '1';
+                }, 300);
+            } else {
+                bar.style.width = Math.min(progress, 99) + '%';
+            }
+        }, 80);
+    }
+
+    // Start loading sequence immediately
+    initLoading();
+
+    window.onload = () => {
+        // localStorage.removeItem('strikeForceSave');
+        loadGame();
+    };
+
+    document.addEventListener("keydown", (e) => {
+        if (!isGameRunning) return;
+        const key = e.key.toLowerCase();
+        if (key === "arrowleft" || key === "a") startMoving('left');
+        if (key === "arrowright" || key === "d") startMoving('right');
+        if (key === "arrowup" || key === "w") startMoving('up');
+        if (key === "arrowdown" || key === "s") startMoving('down');
+        if (key === " ") attack();
+    });
+
+    document.addEventListener("keyup", (e) => {
+        const key = e.key.toLowerCase();
+        if (key === "arrowleft" || key === "a") stopMoving('left');
+        if (key === "arrowright" || key === "d") stopMoving('right');
+        if (key === "arrowup" || key === "w") stopMoving('up');
+        if (key === "arrowdown" || key === "s") stopMoving('down');
+    });
+
+    // Klik di area game untuk menyerang
+    const sceneEl = document.querySelector('a-scene');
+    sceneEl.addEventListener("mousedown", (e) => {
+        if (isGameRunning) attack();
+    });
+    // Support tap untuk mobile
+    sceneEl.addEventListener("touchstart", (e) => {
+        if (isGameRunning) attack();
+    });
+</script>
+
+
+</body>
+</html>
